@@ -1,0 +1,19 @@
+{
+  "name": "در یاد · In memory",
+  "short_name": "در یاد",
+  "description": "A memorial that answers from the memories a family chose to keep.",
+  "start_url": "/app",
+  "scope": "/app",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f1e8",
+  "theme_color": "#f5f1e8",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
