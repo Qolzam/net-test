@@ -37,25 +37,26 @@ button:disabled{background:#555}
 (function(){
 var TIMEOUT_MS=20000;
 var APP_PATH="app.html";
+var APP_SIZE=16849;
 var APP_LABEL="/app?lang=fa&persona=public";
 var ITEMS=[
- {name:"Script 2iq86leal8kqw.js",url:"_next/static/chunks/2iq86leal8kqw.js"},
- {name:"Script 0x3e_wt4wiw7k.js",url:"_next/static/chunks/0x3e_wt4wiw7k.js"},
- {name:"Script turbopack-2c3mg3r-05n1w.js",url:"_next/static/chunks/turbopack-2c3mg3r-05n1w.js"},
- {name:"Script 2725c5ubcnozh.js",url:"_next/static/chunks/2725c5ubcnozh.js"},
- {name:"Script 3kri4y1ome7h8.js",url:"_next/static/chunks/3kri4y1ome7h8.js"},
- {name:"Script 0cz1d0mv5g_q7.js",url:"_next/static/chunks/0cz1d0mv5g_q7.js"},
- {name:"Script 2y5e85uzzerug.js",url:"_next/static/chunks/2y5e85uzzerug.js"},
- {name:"Preload mohammad-avatar.webp",url:"demo/mohammad-avatar.webp"},
- {name:"Preload carry-qr.svg",url:"demo/carry-qr.svg"},
- {name:"CSS 30q2m54vhej07.css",url:"_next/static/chunks/30q2m54vhej07.css"},
- {name:"CSS 0_7hdi0lmso-r.css",url:"_next/static/chunks/0_7hdi0lmso-r.css"},
- {name:"Font Vazirmatn-SemiBold.woff2",url:"fonts/vazirmatn/Vazirmatn-SemiBold.woff2"},
- {name:"Font Vazirmatn-Regular.woff2",url:"fonts/vazirmatn/Vazirmatn-Regular.woff2"},
- {name:"Manifest app-manifest.webmanifest",url:"app-manifest.webmanifest"},
- {name:"Static health health.txt",url:"health.txt"},
- {name:"Large file: image slides/problem-4.webp",url:"slides/problem-4.webp"},
- {name:"Large file: audio demo/audio/fa/nowruz.mp3",url:"demo/audio/fa/nowruz.mp3"}
+ {name:"Script 2iq86leal8kqw.js",url:"_next/static/chunks/2iq86leal8kqw.js",size:186647},
+ {name:"Script 0x3e_wt4wiw7k.js",url:"_next/static/chunks/0x3e_wt4wiw7k.js",size:229847},
+ {name:"Script turbopack-2c3mg3r-05n1w.js",url:"_next/static/chunks/turbopack-2c3mg3r-05n1w.js",size:11255},
+ {name:"Script 2725c5ubcnozh.js",url:"_next/static/chunks/2725c5ubcnozh.js",size:14285},
+ {name:"Script 3kri4y1ome7h8.js",url:"_next/static/chunks/3kri4y1ome7h8.js",size:33845},
+ {name:"Script 0cz1d0mv5g_q7.js",url:"_next/static/chunks/0cz1d0mv5g_q7.js",size:112594},
+ {name:"Script 2y5e85uzzerug.js",url:"_next/static/chunks/2y5e85uzzerug.js",size:16903},
+ {name:"Preload mohammad-avatar.webp",url:"demo/mohammad-avatar.webp",size:50164},
+ {name:"Preload carry-qr.svg",url:"demo/carry-qr.svg",size:1231},
+ {name:"CSS 30q2m54vhej07.css",url:"_next/static/chunks/30q2m54vhej07.css",size:9892},
+ {name:"CSS 0_7hdi0lmso-r.css",url:"_next/static/chunks/0_7hdi0lmso-r.css",size:17206},
+ {name:"Font Vazirmatn-SemiBold.woff2",url:"fonts/vazirmatn/Vazirmatn-SemiBold.woff2",size:51032},
+ {name:"Font Vazirmatn-Regular.woff2",url:"fonts/vazirmatn/Vazirmatn-Regular.woff2",size:50684},
+ {name:"Manifest app-manifest.webmanifest",url:"app-manifest.webmanifest",size:462},
+ {name:"Static health health.txt",url:"health.txt",size:3},
+ {name:"Large file: image slides/problem-4.webp",url:"slides/problem-4.webp",size:145288},
+ {name:"Large file: audio demo/audio/fa/nowruz.mp3",url:"demo/audio/fa/nowruz.mp3",size:217381}
 ];
 var run=0;
 var testId=Math.random().toString(36).slice(2,8).toUpperCase();
@@ -86,7 +87,7 @@ function setRow(d,r){
  d.querySelector(".d").innerHTML=esc(t)+(r.err?'<br><span class="err">'+esc(r.err)+'</span>':"")+(r.note?"<br>"+esc(r.note):"");
 }
 function bust(u){return u+(u.indexOf("?")<0?"?":"&")+"_ct="+testId+"-"+run+"-"+Date.now()}
-async function probe(url,wantText){
+async function probe(url,wantText,knownSize){
  var t0=performance.now();
  var r={ok:false,status:0,bytes:0,expected:null,ms:0,err:"",text:""};
  var ctl=new AbortController();
@@ -96,7 +97,9 @@ async function probe(url,wantText){
   var resp=await fetch(bust(url),{cache:"no-store",signal:ctl.signal,credentials:"omit"});
   r.status=resp.status;
   var cl=resp.headers.get("content-length");
-  if(cl!=null&&!isNaN(+cl))r.expected=+cl;
+  // Content-Length is the COMPRESSED size when the server gzips; fetch() counts decoded bytes. So use the known file size.
+  var enc=resp.headers.get("content-encoding");
+  if(knownSize!=null)r.expected=knownSize;else if(cl!=null&&!isNaN(+cl)&&!enc)r.expected=+cl;
   var reader=resp.body&&resp.body.getReader?resp.body.getReader():null;
   var chunks=[];
   if(reader){
@@ -125,11 +128,11 @@ async function runAll(){
  function upd(){sm.textContent=(okc+" of "+total+" loaded"+(done<total?" (running...)":""))}
  upd();
  var appRow=addRow("App page HTML "+APP_LABEL);
- var a=await probe(APP_PATH,false);
+ var a=await probe(APP_PATH,false,APP_SIZE);
  setRow(appRow,a);done++;if(a.ok)okc++;upd();
  for(var i=0;i<ITEMS.length;i++){
   var row=addRow(ITEMS[i].name+"  [/"+ITEMS[i].url+"]");
-  var r=await probe(ITEMS[i].url,false);
+  var r=await probe(ITEMS[i].url,false,ITEMS[i].size);
   setRow(row,r);done++;if(r.ok)okc++;upd();
  }
  sm.className=(okc===total)?"ok":"bad";
